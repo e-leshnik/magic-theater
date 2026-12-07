@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="retro"
+      class="scroll-smooth scroll-pt-24">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Евелина Атанасова | Портфолио</title>
+    <link rel="icon" type="image/svg+xml"
+      href="{{ url_for('static', filename='images/favicon.svg') }}"
+
+    <!-- daisyUI -->
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet">
+
+    <!-- daisyUI themes -->
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@5/themes.css" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,400;1,600&display=swap"
+        rel="stylesheet">
+</head>
+
+<body class="bg-base-100 text-base-content">
+
+    <!-- Upper Navigation -->
+    <header class="sticky top-0 z-50 bg-base-200
+                   border-b border-base-300 shadow-sm">
+
+        <nav class="max-w-7xl mx-auto px-4 md:px-8
+                    py-3 flex items-center justify-between gap-4">
+
+            <!-- Logo -->
+            <a href="#home"
+            class="group flex items-center gap-3 shrink-0">
+
+                <!-- Star -->
+                <svg viewBox="0 0 48 56"
+                    class="w-8 md:w-10 text-accent shrink-0
+                        transition-transform duration-500
+                        group-hover:rotate-45"
+                    fill="currentColor"
+                    aria-hidden="true">
+
+                    <path d="M24 2 L27 20 L42 10 L32 25
+                            L47 28 L32 31 L42 46 L27 36
+                            L24 54 L21 36 L6 46 L16 31
+                            L1 28 L16 25 L6 10 L21 20 Z"/>
+
+                    <circle cx="24" cy="28" r="5"
+                            class="fill-base-200"/>
+
+                    <circle cx="24" cy="28" r="2.5"/>
+
+                </svg>
+
+                <!-- Name and quote -->
+                <div style="font-family: 'Cormorant Garamond', serif;">
+
+                    <p class="text-3xl md:text-4xl font-bold
+                            italic leading-none">
+                        Evelina
+                    </p>
+
+                    <p class="hidden lg:block text-sm italic
+                            mt-1 opacity-80">
+                        Not all those who wander are lost
+                    </p>
+
+                </div>
+
+            </a>
+
+            <!-- Navigation -->
+            <div class="flex items-center gap-2 md:gap-4">
+
+                <a href="#home"
+                   class="btn btn-ghost hidden md:inline-flex">
+                    Главная
+                </a>
+
+                <a href="#about"
+                   class="btn btn-ghost hidden md:inline-flex">
+                    Обо мне
+                </a>
+
+                <a href="#projects" class="btn btn-ghost hidden md:inline-flex">
+                    Проекты
+                </a>                
+
+                <a href="#contacts"
+                   class="btn btn-ghost hidden md:inline-flex">
+                    Контакты
+                </a>
+
+                <a href="{{ url_for('magic') }}"
+                class="btn btn-ghost hidden md:inline-flex">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    Magic
+                </a>
+
+                <!-- Theme toggle -->
+                <label class="swap swap-rotate btn btn-circle btn-ghost text-xl">
+
+                    <input type="checkbox"
+                        class="theme-controller"
+                        value="coffee"
+                        aria-label="Переключить цветовую тему">
+
+                    <!-- Moon -->
+                    <i class="swap-off fa-solid fa-moon"></i>
+
+                    <!-- Sun -->
+                    <i class="swap-on fa-solid fa-sun"></i>
+
+                </label>
+
+            </div>
+
+        </nav>
+
+    </header>
+
+    <main class="max-w-7xl mx-auto px-8 py-20">
+
+        <!-- Main block -->
+        <section id="home" class="flex flex-col md:flex-row items-center gap-10 lg:gap-16">
+
+            <!-- Photo -->
+            <img
+                src="{{ url_for('static', filename='images/profile.jpg') }}"
+                alt="Евелина Атанасова"
+                class="w-64 md:w-96 rounded-2xl shadow-lg
+                    object-cover transition-all duration-500
+                    hover:scale-105 hover:shadow-2xl"
+            >
+
+            <!-- Information about me -->
+            <div class="flex-1 text-center md:text-left">
+
+                <p class="text-lg mb-2">
+                    Привет, я
+                </p>
+
+                <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold mb-4">
+                    Атанасова Евелина Александрова
+                </h1>
+
+                <p class="text-2xl font-medium mb-2">
+                    Студент программной инженерии
+                </p>
+
+                <p class="text-xl mb-6">
+                    Санкт-Петербургский государственный университет
+                </p>
+
+                <p class="text-lg leading-relaxed mb-6">
+                    IT или хореография, вот в чём вопрос...
+                </p>
+
+                <a href="https://github.com/e-leshnik"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="btn btn-primary">
+                    <i class="fa-brands fa-github text-xl"></i>
+                    Мой GitHub
+                </a>
+
+            </div>
+
+        </section>
+
+        <!-- Section about me -->
+        <section id="about" class="mt-24">
+
+            <h2 class="text-3xl md:text-4xl font-bold mb-8
+                       border-l-4 border-primary pl-4">
+                Обо мне
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                <!-- Biography -->
+                <div class="card bg-base-200 shadow-md
+                            transition-all duration-300
+                            hover:-translate-y-2 hover:shadow-xl">
+
+                    <div class="card-body">
+
+                        <h3 class="card-title text-2xl">
+                            <i class="fa-solid fa-book-open"></i>
+                            Моя история
+                        </h3>
+
+                        <p class="text-lg leading-relaxed">
+                            Я родилась и выросла в Софии (Болгария).
+                            Училась в школе при Посольстве России
+                            в Болгарии, и после её окончания
+                            поступила в Санкт-Петербургский
+                            государственный университет.
+                            Несмотря на все трудности с получением визы и переездом,
+                            это оказалось правильным решением.
+                        </p>
+
+                        <p class="text-lg leading-relaxed">
+                            В школе мне нравилась информатика,
+                            отец работал в IT. Когда пришло
+                            время выбирать будущую профессию,
+                            я решила развивать себя в том,
+                            что мне достаточно хорошо давалось. 
+                            Так я оказалась на программной инженерии.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <!-- Interests -->
+                <div class="card bg-base-200 shadow-md
+                            transition-all duration-300
+                            hover:-translate-y-2 hover:shadow-xl">
+
+                    <div class="card-body">
+
+                        <h3 class="card-title text-2xl">
+                            <i class="fa-solid fa-heart"></i>
+                            Мои увлечения
+                        </h3>
+
+                        <!-- Interest tags -->
+                        <div class="flex flex-wrap gap-2 my-3">
+
+                            <span class="badge badge-primary badge-lg">
+                                💃 Танцы
+                            </span>
+
+                            <span class="badge badge-secondary badge-lg">
+                                📚 Толкин
+                            </span>
+
+                            <span class="badge badge-accent badge-lg">
+                                ⛰️ Горы
+                            </span>
+
+                            <span class="badge badge-neutral badge-lg">
+                                🎵 Nightwish
+                            </span>
+
+                        </div>
+
+                        <p class="text-lg leading-relaxed">
+                            Развиваюсь в танцах, всегда ищу новые возможности.
+                            На данный момент обучаюсь в театре танца на направлении "Артист современного балета".
+                            Вдохновляюсь российскими хореографами, стараюсь посещать их мастер-классы и перенимать опыт.
+                        </p>
+
+                        <p class="text-lg leading-relaxed">
+                            В свободное время люблю погружаться в мир Толкина.
+                            Из музыки предпочитаю метал, любимая группа - Nightwish.
+                            Лучший отдых для меня - это походы в горы.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- My projects -->
+        <section id="projects" class="mt-24">
+
+            <h2 class="text-3xl md:text-4xl font-bold mb-8
+                    border-l-4 border-primary pl-4">
+                Мои проекты
+            </h2>
+
+            <p class="text-lg mb-6">
+                Некоторые проекты, выполненные во время учёбы.
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                <!-- Huffman Archiver -->
+                <div class="card bg-base-200 shadow-md
+                            transition-all duration-300
+                            hover:-translate-y-2 hover:shadow-xl">
+
+                    <div class="card-body">
+
+                        <h3 class="card-title text-2xl">
+                            <i class="fa-solid fa-file-zipper"></i>
+                            Huffman Archiver
+                        </h3>
+
+                        <p class="text-lg leading-relaxed">
+                            Учебная практика со 2 семестра — консольное приложение
+                            для сжатия и восстановления файлов
+                            без потерь с использованием алгоритма
+                            Хаффмана.
+                        </p>
+
+                        <div class="flex flex-wrap gap-2 my-3">
+                            <span class="badge badge-secondary">C++</span>
+                            <span class="badge badge-secondary">CMake</span>
+                            <span class="badge badge-secondary">Google Test</span>
+                        </div>
+
+                        <div class="card-actions mt-auto pt-3">
+                            <a href="https://github.com/e-leshnik/huffman-compression"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="btn btn-primary">
+
+                                <i class="fa-brands fa-github"></i>
+                                GitHub
+                            </a>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Weather App -->
+                <div class="card bg-base-200 shadow-md
+                            transition-all duration-300
+                            hover:-translate-y-2 hover:shadow-xl">
+
+                    <div class="card-body">
+
+                        <h3 class="card-title text-2xl">
+                            <i class="fa-solid fa-cloud-sun"></i>
+                            Weather App
+                        </h3>
+
+                        <p class="text-lg leading-relaxed">
+                            Учебное Android-приложение для просмотра
+                            прогноза погоды в разных городах.
+                            Поддерживает обновление прогноза
+                            и сохранение данных для работы офлайн.
+                        </p>
+
+                        <div class="flex flex-wrap gap-2 my-3">
+                            <span class="badge badge-secondary">Kotlin</span>
+                            <span class="badge badge-secondary">Jetpack Compose</span>
+                            <span class="badge badge-secondary">Open-Meteo</span>
+                        </div>
+
+                        <div class="card-actions mt-auto pt-3">
+                            <a href="https://sourcecraft.dev/spbu-coding-2025/weather-evelinaat33"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="btn btn-accent">
+
+                                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                SourceCraft
+                            </a>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- Section for contacts -->
+        <section id="contacts" class="mt-24">
+
+            <h2 class="text-3xl md:text-4xl font-bold mb-8
+                       border-l-4 border-primary pl-4">
+                Мои контакты
+            </h2>
+
+            <div class="card bg-base-200 shadow-md">
+
+                <div class="card-body items-center text-center py-10">
+
+                    <h3 class="text-2xl font-bold">
+                        Связаться со мной
+                    </h3>
+
+                    <p class="text-lg">
+                        Буду рада общению!
+                    </p>
+
+                    <div class="flex flex-wrap justify-center gap-4 mt-6">
+
+                        <!-- Email -->
+                        <a href="mailto:evelinaat33@yandex.com"
+                           class="btn btn-primary">
+                            <i class="fa-solid fa-envelope text-xl"></i>
+                            Email
+                        </a>
+
+                        <!-- Telegram -->
+                        <a href="https://t.me/e_leshnik"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="btn btn-secondary">
+                            <i class="fa-brands fa-telegram text-xl"></i>
+                            Telegram
+                        </a>
+
+                        <!-- Instagram -->
+                        <a href="https://www.instagram.com/baba.evanga/"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="btn btn-accent">
+                            <i class="fa-brands fa-instagram text-xl"></i>
+                            Instagram
+                        </a>
+
+                        <!-- VK -->
+                        <a href="https://vk.ru/id1100192881"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="btn btn-neutral">
+                            <i class="fa-brands fa-vk text-xl"></i>
+                            ВКонтакте
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+<footer class="flex flex-col md:flex-row
+               items-center justify-between gap-2
+               bg-base-200 text-base-content p-6
+               border-t border-base-300">
+
+    <p>© 2026 Евелина Атанасова</p>
+
+    <p>
+        Сделано с помощью Tailwind CSS и daisyUI
+        <i class="fa-solid fa-heart text-primary"></i>
+    </p>
+
+</footer>
+
+</body>
+
+</html>

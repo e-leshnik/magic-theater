@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Последний зритель — Магический театр</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #080910; color: #ead9b9; font-family: Georgia, 'Times New Roman', serif; overflow: hidden; }
+    button { font: inherit; cursor: pointer; }
+    button:focus-visible, a:focus-visible { outline: 2px solid #f6db9d; outline-offset: 4px; }
+    .gold-button { border: 1px solid #bca078; background: #17131dcc; color: #f0ddb7; border-radius: 6px; padding: 11px 16px; transition: background .2s, color .2s, box-shadow .2s; }
+    .gold-button:hover { background: #bca078; color: #1b1420; box-shadow: 0 0 20px #bca07855; }
+    .gold-button:disabled { opacity: .45; cursor: default; }
+
+    /* Персональный билет */
+    #invitation { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 18px; background: radial-gradient(circle, #29202b, #080910 78%); transition: opacity .8s; }
+    .ticket { width: min(475px, 94vw); border: 1px solid #bca078; outline: 1px dashed #756044; outline-offset: -12px; background: #211b22; padding: 35px 34px; text-align: center; box-shadow: 0 0 90px #b58b4425; animation: appear 1s ease both; }
+    .ticket-symbol { font-size: 58px; color: #d6b77c; line-height: 1; }
+    .ticket h1 { font-size: clamp(30px, 6vw, 46px); font-weight: normal; margin: 18px 0; }
+    .ticket p { line-height: 1.65; color: #d0bea5; }
+    .ticket .eyebrow { font-size: 12px; letter-spacing: .22em; }
+    .ticket hr { border: 0; border-top: 1px solid #736048; margin: 23px 0; }
+    .ticket .gold-button { margin-top: 17px; padding: 14px 25px; }
+
+    /* Сцена и обрамление */
+    #theater { position: fixed; inset: 0; overflow: hidden; --beam: #f3d9a16f; --x: 50%; --y: 52%; background: radial-gradient(ellipse at 50% 70%, #29243b, transparent 70%), linear-gradient(#060810, #15121c); }
+    #theater::before { content: ''; position: absolute; inset: 0; z-index: 8; pointer-events: none; border: 10px ridge #8b623c; border-top: 24px ridge #8b623c; border-radius: 45% 45% 0 0 / 11% 11% 0 0; box-shadow: inset 0 0 65px #000b, inset 0 0 18px #d6aa6955; }
+    .stage { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 115%, #6c4a31, #211c24 38%, transparent 72%); }
+    .stage::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 15%; background: linear-gradient(#34251d, #100b10); border-top: 3px solid #755137; }
+    .fog { position: absolute; z-index: 1; bottom: 8%; width: 120%; left: -10%; height: 43%; pointer-events: none; background: radial-gradient(ellipse at center, #c2b4d51f, transparent 70%); filter: blur(35px); animation: fogMove 9s ease-in-out infinite alternate; }
+    .footlights { position: absolute; bottom: 12%; left: 10%; right: 10%; z-index: 4; display: flex; justify-content: space-around; pointer-events: none; }
+    .footlights span { width: 7px; height: 7px; border-radius: 50%; background: #ffe4a3; box-shadow: 0 0 12px 5px #f6ba5880, 0 0 35px 12px #f6ba5833; animation: flicker 2.5s ease-in-out infinite alternate; }
+    #spotlight { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: radial-gradient(ellipse 240px 300px at var(--x) var(--y), var(--beam), transparent 100%); }
+    #lightning { position: absolute; inset: 0; z-index: 5; pointer-events: none; background: #d8ebff; opacity: 0; transition: opacity .1s; }
+    #lightning.flash { opacity: .74; }
+
+    /* Интерактивный холст рисования */
+    #magic-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; touch-action: none; cursor: crosshair; }
+    #canvas-hint { position: absolute; z-index: 6; left: 50%; top: 28%; transform: translateX(-50%); width: min(90%, 600px); text-align: center; pointer-events: none; font-size: 14px; color: #e8c891; opacity: 0; text-shadow: 0 0 12px #000; transition: opacity 1s; }
+    .opened #canvas-hint { opacity: .85; }
+    #secret-star { position: absolute; left: 72%; top: 57%; z-index: 4; transform: translate(-50%, -50%); background: transparent; border: 0; color: #ffe4a3; font-size: 47px; opacity: 0; pointer-events: none; cursor: pointer; text-shadow: 0 0 26px #ffcf69; transition: opacity .5s, transform .5s; }
+    #secret-star.found { opacity: 1; pointer-events: auto; transform: translate(-50%, -50%) scale(1.15); }
+    #secret-star.discovered { opacity: 1; pointer-events: none; }
+
+    /* Занавес */
+    .curtain { position: absolute; top: 0; bottom: 0; width: 51%; z-index: 15; background: repeating-linear-gradient(90deg, #310811 0px, #741626 25px, #420b18 55px, #971e30 75px, #350915 100px); transition: transform 2.2s cubic-bezier(.65,0,.2,1); box-shadow: 0 0 45px #000b; pointer-events: none; }
+    .curtain.left { left: 0; border-right: 5px solid #b78a52; }
+    .curtain.right { right: 0; border-left: 5px solid #b78a52; }
+    .opened .curtain.left { transform: translateX(-105%); }
+    .opened .curtain.right { transform: translateX(105%); }
+
+    /* Сообщения и режиссёрский пульт */
+    #message { position: absolute; z-index: 7; left: 0; right: 0; top: 13%; padding: 0 20px; text-align: center; font-size: clamp(19px, 3vw, 32px); text-shadow: 0 0 17px #000; opacity: 0; pointer-events: none; transition: opacity .45s; }
+    #controls { position: absolute; z-index: 10; bottom: 4%; left: 0; right: 0; display: flex; justify-content: center; pointer-events: none; opacity: 0; transition: opacity .7s; padding: 0 12px; }
+    #controls.visible { opacity: 1; pointer-events: auto; }
+    .director-panel { display: flex; flex-direction: column; align-items: center; gap: 7px; width: min(850px, 96vw); padding: 12px 15px; border: 1px solid #8b623c; background: #100d18e8; border-radius: 12px; backdrop-filter: blur(12px); }
+    .director-panel p { margin: 0; color: #d6b77c; letter-spacing: .17em; font-size: 12px; text-transform: uppercase; }
+    .director-buttons { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+    .director-panel .gold-button { padding: 9px 13px; font-size: 13px; }
+    #action { border-color: #e0be82; }
+    .panel-hint { font: 11px/1.4 system-ui, sans-serif; color: #c4b095; text-align: center; }
+
+    /* Финал */
+    #finale { position: absolute; inset: 0; z-index: 20; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; background: #080a10de; text-align: center; }
+    #finale h2 { font-weight: normal; font-size: clamp(29px, 5vw, 56px); color: #ffe0a6; text-shadow: 0 0 30px #d4a65a88; margin: 8px 0; }
+    #finale p { font-size: clamp(15px, 2.5vw, 19px); line-height: 1.6; margin: 0; }
+    #finale a { color: #e3c18d; margin-top: 8px; }
+
+    @keyframes appear { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fogMove { from { transform: translateX(-6%) scale(1); } to { transform: translateX(6%) scale(1.15); } }
+    @keyframes flicker { from { opacity: .45; } to { opacity: 1; } }
+    @media (max-width: 700px) { #controls { bottom: 2%; } .director-panel { padding: 9px; } .director-panel .gold-button { padding: 8px 10px; font-size: 12px; } #canvas-hint { top: 22%; font-size: 12px; } .ticket { padding: 25px 20px; } }
+    @media (prefers-reduced-motion: reduce) { .fog, .footlights span { animation: none; } .curtain { transition-duration: .15s; } }
+  </style>
+</head>
+<body>
+  <div id="invitation">
+    <div class="ticket">
+      <div class="ticket-symbol">✧</div>
+      <p class="eyebrow">ТЕАТР НЕНАПИСАННЫХ ИСТОРИЙ</p>
+      <h1>Последний зритель</h1>
+      <hr>
+      <p>Сегодня представление состоится только для вас.</p>
+      <p>Зритель: <strong>{{ viewer_name }}</strong></p>
+      <p>Место: единственное</p>
+      <button id="enter" type="button" class="gold-button">Занять своё место</button>
+    </div>
+  </div>
+
+  <div id="theater">
+    <div class="stage"></div>
+    <div class="fog"></div>
+    <div class="footlights" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <div id="spotlight"></div>
+    <canvas id="magic-canvas" aria-label="Рисуйте светом на магической сцене"></canvas>
+    <div id="lightning"></div>
+    <button id="secret-star" type="button" aria-label="Тайный символ">✧</button>
+    <div id="canvas-hint">✧ Зажмите мышь или коснитесь экрана, чтобы рисовать светом</div>
+    <div id="message" aria-live="polite"></div>
+
+    <div id="controls">
+      <div class="director-panel">
+        <p>Пульт режиссёра</p>
+        <div class="director-buttons">
+          <button type="button" class="gold-button" id="light-gold">☀ Золотой свет</button>
+          <button type="button" class="gold-button" id="light-blue">☾ Лунный свет</button>
+          <button type="button" class="gold-button" id="light-red">♥ Красный свет</button>
+          <button type="button" class="gold-button" id="storm-button">⚡ Молния</button>
+          <button type="button" class="gold-button" id="clear-canvas">✧ Очистить созвездия</button>
+        </div>
+        <button type="button" class="gold-button" id="action">Вызвать дождь</button>
+        <div class="panel-hint">Двигайте курсором, чтобы управлять прожектором. Рисуйте на сцене зажатой мышью.</div>
+      </div>
+    </div>
+
+    <div class="curtain left"></div>
+    <div class="curtain right"></div>
+
+    <div id="finale">
+      <div style="font-size:64px;color:#e8c486">✧</div>
+      <h2>Вы и были волшебством.</h2>
+      <p>Вы пришли посмотреть представление.<br>Но всё это время создавали его сами.</p>
+      <p>Спасибо, {{ viewer_name }}.</p>
+      <p id="final-detail"></p>
+      <button type="button" class="gold-button" onclick="location.reload()">Начать заново</button>
+      <a href="/">Вернуться на главную</a>
+    </div>
+  </div>
+
+  <script>
+    const invitation = document.getElementById('invitation');
+    const theater = document.getElementById('theater');
+    const message = document.getElementById('message');
+    const controls = document.getElementById('controls');
+    const action = document.getElementById('action');
+    const lightning = document.getElementById('lightning');
+    const secretStar = document.getElementById('secret-star');
+    const canvas = document.getElementById('magic-canvas');
+    const ctx = canvas.getContext('2d');
+    let theaterStarted = false;
+    let secretDiscovered = false;
+    let finaleShown = false;
+    let step = 0;
+    let messageTimer;
+
+    function say(text) {
+      clearTimeout(messageTimer);
+      message.style.opacity = '0';
+      messageTimer = setTimeout(() => {
+        message.textContent = text;
+        message.style.opacity = '1';
+      }, 350);
+    }
+
+    document.getElementById('enter').addEventListener('click', () => {
+      invitation.style.opacity = '0';
+      setTimeout(() => {
+        invitation.style.display = 'none';
+        theater.classList.add('opened');
+      }, 750);
+      setTimeout(() => {
+        theaterStarted = true;
+        say('Сегодня сцена принадлежит вам.');
+        controls.classList.add('visible');
+      }, 3100);
+    });
+
+    const lightColors = { gold: '#f3d9a16f', blue: '#729fff88', red: '#e7466088' };
+    for (const [name, id] of Object.entries({gold:'light-gold',blue:'light-blue',red:'light-red'})) {
+      document.getElementById(id).addEventListener('click', () => {
+        theater.style.setProperty('--beam', lightColors[name]);
+      });
+    }
+    function flashLightning() {
+      lightning.classList.add('flash');
+      setTimeout(() => lightning.classList.remove('flash'), 120);
+    }
+    document.getElementById('storm-button').addEventListener('click', () => {
+      flashLightning();
+      setTimeout(flashLightning, 220);
+      setTimeout(flashLightning, 490);
+    });
+
+    /* Холст. Координаты храним в CSS-пикселях. */
+    let canvasWidth = 0;
+    let canvasHeight = 0;
+    let rainEnabled = false;
+    let starsEnabled = false;
+    let drawing = false;
+    let raindrops = [];
+    let starfield = [];
+    let constellations = [];
+    let currentLine = [];
+    const pointer = {x:-1000,y:-1000,active:false};
+
+    function resizeCanvas() {
+      const oldWidth = canvasWidth || 1;
+      const oldHeight = canvasHeight || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvasWidth = rect.width;
+      canvasHeight = rect.height;
+      const scaleX = canvasWidth / oldWidth;
+      const scaleY = canvasHeight / oldHeight;
+      for (const line of constellations) for (const point of line) { point.x *= scaleX; point.y *= scaleY; }
+      for (const drop of raindrops) { drop.x *= scaleX; drop.y *= scaleY; }
+      for (const star of starfield) { star.x *= scaleX; star.y *= scaleY; }
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(canvasWidth * dpr);
+      canvas.height = Math.round(canvasHeight * dpr);
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function createDrop() {
+      return { x:Math.random()*canvasWidth, y:Math.random()*canvasHeight,
+        speed:5+Math.random()*6, length:10+Math.random()*18, vx:-1, glow:0 };
+    }
+    function makeRain() {
+      rainEnabled = true;
+      starsEnabled = false;
+      starfield = [];
+      raindrops = Array.from({length:180},createDrop);
+    }
+    function createStar(x,y) {
+      return {x,y,radius:1+Math.random()*2.5,phase:Math.random()*Math.PI*2};
+    }
+    function makeStars() {
+      rainEnabled = false;
+      starsEnabled = true;
+      starfield = raindrops.map(drop=>createStar(drop.x,drop.y));
+      raindrops = [];
+      for(let i=0;i<80;i++) starfield.push(createStar(Math.random()*canvasWidth,Math.random()*canvasHeight));
+    }
+
+    function getPoint(event) {
+      const rect = canvas.getBoundingClientRect();
+      return {x:event.clientX-rect.left,y:event.clientY-rect.top};
+    }
+    function movePointer(event) {
+      const rect = theater.getBoundingClientRect();
+      const x = event.clientX - rect.left;
+      const y = event.clientY - rect.top;
+      theater.style.setProperty('--x',x+'px');
+      theater.style.setProperty('--y',y+'px');
+      pointer.x=x;
+      pointer.y=y;
+      pointer.active=true;
+      if(!theaterStarted || secretDiscovered || finaleShown) return;
+      const distance = Math.hypot(x-rect.width*.72,y-rect.height*.57);
+      secretStar.classList.toggle('found',distance<105);
+    }
+    theater.addEventListener('pointermove',movePointer);
+    theater.addEventListener('pointerleave',()=>{pointer.active=false; if(!secretDiscovered) secretStar.classList.remove('found');});
+    secretStar.addEventListener('click',()=>{
+      if(secretDiscovered) return;
+      secretDiscovered=true;
+      secretStar.classList.add('discovered');
+      secretStar.style.color='#ffffff';
+      secretStar.style.textShadow='0 0 35px #ffe4a3,0 0 80px #ffe4a3';
+      say('Не всякий свет рождается от прожектора...');
+    });
+
+    canvas.addEventListener('pointerdown',event=>{
+      if(!theaterStarted || finaleShown) return;
+      drawing=true;
+      const point=getPoint(event);
+      currentLine=[point];
+      pointer.x=point.x;
+      pointer.y=point.y;
+      canvas.setPointerCapture(event.pointerId);
+    });
+    canvas.addEventListener('pointermove',event=>{
+      if(!drawing) return;
+      const point=getPoint(event);
+      const last=currentLine[currentLine.length-1];
+      if(Math.hypot(point.x-last.x,point.y-last.y)>5) currentLine.push(point);
+    });
+    function finishDrawing() {
+      if(!drawing) return;
+      drawing=false;
+      if(currentLine.length>1) {
+        constellations.push([...currentLine]);
+        if(constellations.length>15) constellations.shift();
+      }
+      currentLine=[];
+    }
+    canvas.addEventListener('pointerup',finishDrawing);
+    canvas.addEventListener('pointercancel',finishDrawing);
+    document.getElementById('clear-canvas').addEventListener('click',()=>{
+      constellations=[];
+      currentLine=[];
+      drawing=false;
+      say('Небо снова ждёт вашей истории...');
+    });
+
+    function drawStar(x,y,radius) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(x,y,radius,0,Math.PI*2);
+      ctx.fillStyle='#fff1bd';
+      ctx.shadowColor='#ffd278';
+      ctx.shadowBlur=18;
+      ctx.fill();
+      ctx.restore();
+    }
+    function drawGlowingLine(points,complete=false) {
+      if(points.length<2) return;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(points[0].x,points[0].y);
+      for(let i=1;i<points.length;i++) ctx.lineTo(points[i].x,points[i].y);
+      ctx.strokeStyle=complete?'rgba(255,215,140,.65)':'#ffe7ad';
+      ctx.lineWidth=complete?1.5:3;
+      ctx.shadowColor='#ffca62';
+      ctx.shadowBlur=complete?12:25;
+      ctx.stroke();
+      if(complete) {
+        const interval=Math.max(1,Math.floor(points.length/12));
+        for(let i=0;i<points.length;i+=interval) drawStar(points[i].x,points[i].y,2.5);
+      }
+      ctx.restore();
+    }
+    function animate(time) {
+      ctx.clearRect(0,0,canvasWidth,canvasHeight);
+      if(rainEnabled) for(const drop of raindrops) {
+        drop.y+=drop.speed;
+        drop.x+=drop.vx;
+        drop.glow*=.94;
+        if(pointer.active) {
+          const dx=drop.x-pointer.x,dy=drop.y-pointer.y;
+          const dist=Math.hypot(dx,dy);
+          if(dist<110 && dist>1) {
+            const force=(110-dist)/110;
+            drop.x+=(dx/dist)*force*12;
+            drop.y+=(dy/dist)*force*5;
+            drop.glow=Math.max(drop.glow,force);
+          }
+        }
+        if(drop.y>canvasHeight||drop.x< -30||drop.x>canvasWidth+30) {
+          drop.x=Math.random()*canvasWidth;
+          drop.y=-30;
+          drop.glow=0;
+        }
+        ctx.beginPath();
+        ctx.moveTo(drop.x,drop.y);
+        ctx.lineTo(drop.x-3,drop.y+drop.length);
+        ctx.strokeStyle=drop.glow>.1?`rgba(255,220,150,${.4+drop.glow*.6})`:'rgba(145,195,255,.65)';
+        ctx.lineWidth=drop.glow>.2?2:1;
+        ctx.stroke();
+      }
+      if(starsEnabled) for(const star of starfield) {
+        ctx.globalAlpha=.65+Math.sin(time*.002+star.phase)*.35;
+        drawStar(star.x,star.y,star.radius);
+      }
+      ctx.globalAlpha=1;
+      for(const line of constellations) drawGlowingLine(line,true);
+      drawGlowingLine(currentLine,false);
+      requestAnimationFrame(animate);
+    }
+    requestAnimationFrame(animate);
+
+    function showFinale() {
+      finaleShown=true;
+      controls.classList.remove('visible');
+      message.style.opacity='0';
+      document.getElementById('canvas-hint').style.opacity='0';
+      const drawings=constellations.length;
+      document.getElementById('final-detail').textContent =
+        `Ваших созвездий: ${drawings}. ${secretDiscovered ? 'Тайный символ найден.' : 'На сцене осталась ещё одна тайна.'}`;
+      setTimeout(()=>document.getElementById('finale').style.display='flex',650);
+    }
+    action.addEventListener('click',()=>{
+      if(step===0) {
+        makeRain();
+        say('Каждая история начинается с дождя. Попробуйте коснуться капель.');
+        action.textContent='Превратить дождь в звёзды';
+        step=1;
+      } else if(step===1) {
+        makeStars();
+        say('Нарисуйте своё созвездие — и не забудьте найти тайный символ.');
+        action.textContent='Завершить представление';
+        step=2;
+      } else {
+        showFinale();
+      }
+    });
+  </script>
+</body>
+</html>
