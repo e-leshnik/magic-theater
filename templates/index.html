@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Евелина Атанасова | Портфолио</title>
     <link rel="icon" type="image/svg+xml"
-      href="{{ url_for('static', filename='images/favicon.svg') }}"
+      href="{{ url_for('static', filename='images/favicon.svg') }}">
 
     <!-- daisyUI -->
     <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet">
@@ -79,50 +79,50 @@
 
             </a>
 
-            <!-- Navigation -->
-            <div class="flex items-center gap-2 md:gap-4">
+            <!-- Navigation: desktop links + mobile dropdown -->
+            <div class="flex items-center gap-2 shrink-0">
 
-                <a href="#home"
-                   class="btn btn-ghost hidden md:inline-flex">
-                    Главная
-                </a>
-
-                <a href="#about"
-                   class="btn btn-ghost hidden md:inline-flex">
-                    Обо мне
-                </a>
-
-                <a href="#projects" class="btn btn-ghost hidden md:inline-flex">
-                    Проекты
-                </a>                
-
-                <a href="#contacts"
-                   class="btn btn-ghost hidden md:inline-flex">
-                    Контакты
-                </a>
-
-                <a href="{{ url_for('magic') }}"
-                class="btn btn-ghost hidden md:inline-flex">
-                    <i class="fa-solid fa-wand-magic-sparkles"></i>
-                    Magic
-                </a>
+                <!-- Desktop navigation -->
+                <div class="hidden lg:flex items-center gap-1">
+                    <a href="#home" class="btn btn-ghost">Главная</a>
+                    <a href="#about" class="btn btn-ghost">Обо мне</a>
+                    <a href="#projects" class="btn btn-ghost">Проекты</a>
+                    <a href="#contacts" class="btn btn-ghost">Контакты</a>
+                    <a href="{{ url_for('magic') }}" class="btn btn-ghost">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        Magic
+                    </a>
+                </div>
 
                 <!-- Theme toggle -->
                 <label class="swap swap-rotate btn btn-circle btn-ghost text-xl">
-
                     <input type="checkbox"
-                        class="theme-controller"
-                        value="coffee"
-                        aria-label="Переключить цветовую тему">
-
-                    <!-- Moon -->
+                           class="theme-controller"
+                           value="coffee"
+                           aria-label="Переключить цветовую тему">
                     <i class="swap-off fa-solid fa-moon"></i>
-
-                    <!-- Sun -->
                     <i class="swap-on fa-solid fa-sun"></i>
-
                 </label>
 
+                <!-- Mobile/tablet navigation -->
+                <details id="mobile-navigation" class="dropdown dropdown-end lg:hidden">
+                    <summary class="btn btn-ghost btn-circle list-none"
+                             aria-label="Открыть меню навигации">
+                        <i class="fa-solid fa-bars text-xl" aria-hidden="true"></i>
+                    </summary>
+                    <ul class="menu dropdown-content bg-base-200 border border-base-300
+                               rounded-box shadow-xl mt-3 w-56 p-2 z-[100]">
+                        <li><a href="#home"><i class="fa-solid fa-house"></i>Главная</a></li>
+                        <li><a href="#about"><i class="fa-solid fa-user"></i>Обо мне</a></li>
+                        <li><a href="#projects"><i class="fa-solid fa-code"></i>Проекты</a></li>
+                        <li><a href="#contacts"><i class="fa-solid fa-envelope"></i>Контакты</a></li>
+                        <li>
+                            <a href="{{ url_for('magic') }}" class="text-accent font-bold">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i>Magic ✨
+                            </a>
+                        </li>
+                    </ul>
+                </details>
             </div>
 
         </nav>
@@ -453,6 +453,16 @@
     </p>
 
 </footer>
+
+    <script>
+        const mobileNav = document.getElementById('mobile-navigation');
+        mobileNav.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => { mobileNav.open = false; });
+        });
+        document.addEventListener('click', event => {
+            if (!mobileNav.contains(event.target)) mobileNav.open = false;
+        });
+    </script>
 
 </body>
 
