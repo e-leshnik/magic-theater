@@ -73,9 +73,69 @@
     @keyframes flicker { from { opacity: .45; } to { opacity: 1; } }
     @media (max-width: 700px) { #controls { bottom: 2%; } .director-panel { padding: 9px; } .director-panel .gold-button { padding: 8px 10px; font-size: 12px; } #canvas-hint { top: 22%; font-size: 12px; } .ticket { padding: 25px 20px; } }
     @media (prefers-reduced-motion: reduce) { .fog, .footlights span { animation: none; } .curtain { transition-duration: .15s; } }
-  </style>
+
+    /* Кнопка выхода из магического театра */
+    .theater-logout {
+        position: fixed;
+        top: 20px;
+        right: 24px;
+        z-index: 9999;
+
+        display: flex;
+        align-items: center;
+        gap: 10px;
+
+        padding: 11px 18px;
+        border: 1px solid rgba(218, 180, 110, 0.5);
+        border-radius: 30px;
+
+        background: rgba(15, 11, 24, 0.8);
+        backdrop-filter: blur(12px);
+
+        color: #e8c891;
+        font-size: 13px;
+        letter-spacing: 1px;
+        text-decoration: none;
+
+        transition:
+            background 0.3s,
+            border-color 0.3s,
+            box-shadow 0.3s,
+            transform 0.3s;
+    }
+
+    .theater-logout:hover {
+        background: rgba(65, 43, 61, 0.9);
+        border-color: #e8c891;
+        box-shadow: 0 0 22px rgba(232, 200, 145, 0.25);
+        transform: translateY(-2px);
+    }
+
+    .theater-logout span:first-child {
+        color: #d6aa69;
+        font-size: 17px;
+    }
+
+    @media (max-width: 600px) {
+        .theater-logout {
+            top: 12px;
+            right: 12px;
+            padding: 9px 12px;
+            font-size: 11px;
+            gap: 6px;
+        }
+    }
+
+    </style>
 </head>
 <body>
+
+    <a href="{{ url_for('logout') }}" class="theater-logout">
+        <span>✦</span>
+        Покинуть театр
+        <span>↗</span>
+    </a>
+
   <div id="invitation">
     <div class="ticket">
       <div class="ticket-symbol">✧</div>
