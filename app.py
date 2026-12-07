@@ -1,5 +1,9 @@
+
 import os
+import json
 import secrets
+import hashlib
+import base64
 
 import requests
 from dotenv import load_dotenv
@@ -13,13 +17,13 @@ load_dotenv()
 
 app = Flask(__name__)
 
+app.secret_key = os.environ["FLASK_SECRET_KEY"]
+
 app.wsgi_app = ProxyFix(
     app.wsgi_app,
     x_proto=1,
     x_host=1,
 )
-
-app.secret_key = os.environ["FLASK_SECRET_KEY"]
 
 app.config.update(
     SESSION_COOKIE_HTTPONLY=True,
@@ -27,15 +31,19 @@ app.config.update(
     SESSION_COOKIE_SECURE=os.getenv("RENDER") == "true",
 )
 
-YANDEX_CLIENT_ID = os.getenv("YANDEX_CLIENT_ID")
-YANDEX_CLIENT_SECRET = os.getenv("YANDEX_CLIENT_SECRET")
+VK_CLIENT_ID = os.getenv("VK_CLIENT_ID")
 
-YANDEX_AUTH_URL = "https://oauth.yandex.ru/authorize"
-YANDEX_TOKEN_URL = "https://oauth.yandex.ru/token"
-YANDEX_USER_URL = "https://login.yandex.ru/info"
+# Адрес должен точно совпадать с VK ID
+VK_REDIRECT_URI = (
+    "https://evelina-magic-theater.onrender.com"
+    "/auth/vk/callback"
+)
+
+VK_AUTH_URL = "https://id.vk.ru/authorize"
+VK_TOKEN_URL = "https://id.vk.ru/oauth2/auth"
+VK_USER_URL = "https://id.vk.ru/oauth2/user_info"
 
 
-# Главная страница
 @app.route("/")
 def home():
     return render_template("index.html")
@@ -44,105 +52,140 @@ def home():
 # Начало авторизации
 @app.route("/login")
 def login():
-    if not YANDEX_CLIENT_ID or not YANDEX_CLIENT_SECRET:
-        return "Авторизация ещё не настроена", 503
+    if "user_id" in session:
+        return redirect(url_for("magic"))
 
-    # Защита от подмены OAuth-перехода
+    if not VK_CLIENT_ID:
+        return "VK ID ещё не настроен", 503
+
+    # Генерируем защитные параметры
     state = secrets.token_urlsafe(32)
-    session["oauth_state"] = state
+    verifier = secrets.token_urlsafe(64)
+
+    challenge_bytes = hashlib.sha256(
+        verifier.encode("ascii")
+    ).digest()
+
+    challenge = base64.urlsafe_b64encode(
+        challenge_bytes
+    ).rstrip(b"=").decode("ascii")
+
+    session["vk_state"] = state
+    session["vk_verifier"] = verifier
 
     params = {
+        "client_id": VK_CLIENT_ID,
+        "redirect_uri": VK_REDIRECT_URI,
         "response_type": "code",
-        "client_id": YANDEX_CLIENT_ID,
-        "redirect_uri": url_for(
-            "auth_callback", _external=True
-        ),
         "state": state,
-        "scope": "login:info",
+        "code_challenge": challenge,
+        "code_challenge_method": "S256",
     }
 
     from urllib.parse import urlencode
 
     return redirect(
-        YANDEX_AUTH_URL + "?" + urlencode(params)
+        VK_AUTH_URL + "?" + urlencode(params)
     )
 
 
-# Возврат после авторизации Яндекса
-@app.route("/auth/callback")
-def auth_callback():
-    if request.args.get("error"):
-        return "Авторизация отменена или отклонена", 400
+# Возврат из VK ID
+@app.route("/auth/vk/callback")
+def vk_callback():
+    # VK может передать параметры по отдельности
+    # или внутри JSON-параметра payload
+    data = request.args.to_dict()
 
-    saved_state = session.pop("oauth_state", None)
-    returned_state = request.args.get("state")
+    if "payload" in data:
+        try:
+            payload = json.loads(data["payload"])
+            if not isinstance(payload, dict):
+                abort(400)
+            data = payload
+        except (ValueError, TypeError):
+            abort(400)
+
+    if data.get("error"):
+        return "Вход через VK отклонён или отменён", 400
+
+    saved_state = session.pop("vk_state", None)
+    verifier = session.pop("vk_verifier", None)
+
+    returned_state = data.get("state")
 
     if (
         not saved_state
         or not returned_state
+        or not verifier
         or not secrets.compare_digest(
             saved_state, returned_state
         )
     ):
         abort(403)
 
-    code = request.args.get("code")
+    code = data.get("code")
+    device_id = data.get("device_id")
 
-    if not code:
-        abort(400)
-
-    redirect_uri = url_for(
-        "auth_callback", _external=True
-    )
+    if not code or not device_id:
+        return "VK не вернул code или device_id", 400
 
     try:
-        # Меняем код подтверждения на токен
+        # Обмен кода на токен
         token_response = requests.post(
-            YANDEX_TOKEN_URL,
-            data={
+            VK_TOKEN_URL,
+            params={
                 "grant_type": "authorization_code",
-                "code": code,
-                "client_id": YANDEX_CLIENT_ID,
-                "client_secret": YANDEX_CLIENT_SECRET,
-                "redirect_uri": redirect_uri,
+                "client_id": VK_CLIENT_ID,
+                "redirect_uri": VK_REDIRECT_URI,
+                "code_verifier": verifier,
+                "device_id": device_id,
+                "state": saved_state,
             },
-            timeout=10,
+            data={"code": code},
+            timeout=15,
         )
         token_response.raise_for_status()
+        token_data = token_response.json()
 
-        access_token = token_response.json()[
-            "access_token"
-        ]
+        # Проверяем state также в ответе VK
+        token_state = token_data.get("state")
 
-        # Получаем данные пользователя
-        user_response = requests.get(
-            YANDEX_USER_URL,
-            headers={
-                "Authorization": f"OAuth {access_token}"
-            },
-            timeout=10,
+        if (
+            not token_state
+            or not secrets.compare_digest(
+                saved_state, str(token_state)
+            )
+        ):
+            abort(403)
+
+        access_token = token_data["access_token"]
+
+        # Запрашиваем профиль
+        user_response = requests.post(
+            VK_USER_URL,
+            params={"client_id": VK_CLIENT_ID},
+            data={"access_token": access_token},
+            timeout=15,
         )
         user_response.raise_for_status()
 
-        user = user_response.json()
+        user_data = user_response.json()
+        user = user_data["user"]
 
-    except (requests.RequestException, ValueError, KeyError):
-        app.logger.exception("Ошибка авторизации Яндекса")
-        return "Не удалось завершить авторизацию", 502
+        user_id = user["user_id"]
 
-    user_id = user.get("id")
+    except (requests.RequestException, ValueError,
+            KeyError, TypeError):
+        app.logger.exception("Ошибка VK ID")
+        return "Не удалось завершить вход через VK", 502
 
-    if not user_id:
-        abort(403)
-
+    # Создаём сессию только после успешной
+    # проверки данных VK
     viewer_name = (
         user.get("first_name")
-        or user.get("display_name")
-        or user.get("login")
         or "Таинственный зритель"
     )
 
-    # Сохраняем минимальные данные в сессии
     session.clear()
     session["user_id"] = str(user_id)
     session["viewer_name"] = viewer_name
@@ -150,7 +193,7 @@ def auth_callback():
     return redirect(url_for("magic"))
 
 
-# Защищённая магическая страница
+# Защищённая страница
 @app.route("/magic")
 def magic():
     if "user_id" not in session:
@@ -158,11 +201,14 @@ def magic():
 
     return render_template(
         "magic.html",
-        viewer_name=session["viewer_name"]
+        viewer_name=session.get(
+            "viewer_name",
+            "Таинственный зритель"
+        )
     )
 
 
-# Выход из аккаунта
+# Выход
 @app.route("/logout")
 def logout():
     session.clear()
